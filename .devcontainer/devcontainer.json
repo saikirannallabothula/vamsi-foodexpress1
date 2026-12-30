@@ -1,0 +1,32 @@
+{
+  "name": "Vamsi FoodExpress",
+  "image": "mcr.microsoft.com/devcontainers/java:1.17-17-bullseye",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-java.java-pack",
+        "vscjava.vscode-java-debug",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  },
+  "forwardPorts": [8080, 3000],
+  "portsAttributes": {
+    "8080": {
+      "label": "Backend",
+      "onAutoForward": "notify"
+    },
+    "3000": {
+      "label": "Frontend",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "cd backend && ./mvnw install -DskipTests && cd ../frontend && npm install",
+  "remoteUser": "vscode"
+}
