@@ -1,145 +1,255 @@
 # Vamsi FoodExpress
 
-A full-stack food delivery web application built with Java Spring Boot and React.
+A full-stack food delivery web application built with Java Spring Boot and React, featuring a beautiful restaurant-themed UI with Indian Rupee pricing.
 
-## Quick Start in GitHub Codespaces
+## 📋 Table of Contents
 
-### 1. Open in Codespaces
-Click the green "Code" button on this repository and select "Open with Codespaces" → "New codespace"
+- [Overview](#overview)
+- [Tech Stack](#tech-stack)
+- [Features](#features)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Usage](#usage)
+- [API Endpoints](#api-endpoints)
+- [Database Schema](#database-schema)
+- [Sample Data](#sample-data)
+- [Screenshots](#screenshots)
+- [License](#license)
 
-### 2. Wait for Setup
-The Codespace will automatically:
-- Install Java 17 and Maven
-- Install Node.js and npm
-- Build the backend project
-- Install frontend dependencies
+## 🎯 Overview
 
-This takes about 2-3 minutes on first run.
+Vamsi FoodExpress is a complete food delivery application that allows users to browse restaurants, view menus, add items to cart, and manage their profile. The application uses a modern UI with a restaurant background theme and all prices are displayed in Indian Rupees (₹).
 
-### 3. Start the Application
-Once setup is complete, run:
+## 🛠 Tech Stack
+
+### Backend
+- **Java 17** - Programming language
+- **Spring Boot 3.2.0** - Java framework
+- **Spring Security** - Authentication and authorization
+- **Spring Data JPA** - Database ORM
+- **H2 Database** - File-based database (no installation required)
+- **Maven** - Build tool (Maven Wrapper included)
+- **JWT (JSON Web Token)** - Token-based authentication
+- **BCrypt** - Password encryption
+
+### Frontend
+- **React 18** - JavaScript library
+- **React Router DOM 6** - Client-side routing
+- **Axios** - HTTP client for API calls
+- **Poppins Font** - Google Fonts typography
+- **CSS3** - Styling with restaurant background theme
+
+### Development Tools
+- **Maven Wrapper** - No Maven installation needed
+- **npm** - Node.js package manager
+- **Git** - Version control
+
+## ✨ Features
+
+### Customer Module
+- **User Registration** - Sign up with email, password, name, phone, and address
+- **Login/Logout** - Secure authentication with JWT tokens
+- **User Profile** - View and update personal information
+- **Search Restaurants** - Search by name or cuisine type
+- **Search Food Items** - Search dishes by name across all restaurants
+
+### Restaurant Module
+- **Restaurant Listing** - Browse all available restaurants with images and ratings
+- **Restaurant Details** - View complete restaurant information (address, phone, cuisine type)
+- **Food Menu** - View restaurant's food menu with images and descriptions
+- **Food Categories** - Organized by categories (Main Course, Appetizer, Dessert, etc.)
+- **Restaurant Ratings** - Star ratings for each restaurant
+
+### Food Cart Module
+- **Add to Cart** - Add food items to shopping cart
+- **Remove from Cart** - Delete items from cart
+- **Increase Quantity** - Increment item quantity
+- **Decrease Quantity** - Decrement item quantity
+- **Cart Total** - Automatic total calculation in Indian Rupees (₹)
+- **Local Storage** - Cart persists in browser storage
+
+### UI/UX Features
+- **Restaurant Background** - Beautiful restaurant-themed background across all pages
+- **Semi-transparent Cards** - Modern glass effect cards
+- **Orange Theme** - Professional orange color scheme
+- **Poppins Font** - Clean, modern typography
+- **Responsive Design** - Works on all screen sizes
+- **Smooth Transitions** - Hover effects and animations
+
+## 📁 Project Structure
+
+```
+VamsiFoodExpress/
+├── .devcontainer/              # GitHub Codespaces configuration
+│   └── devcontainer.json      # Auto-setup for Java, Maven, Node
+├── backend/                    # Spring Boot backend
+│   ├── .mvn/                  # Maven Wrapper files
+│   │   └── wrapper/
+│   │       ├── maven-wrapper.jar
+│   │       └── maven-wrapper.properties
+│   ├── mvnw                    # Maven Wrapper script (Linux/Mac)
+│   ├── mvnw.cmd                # Maven Wrapper script (Windows)
+│   ├── src/main/java/com/vamsifoodexpress/
+│   │   ├── config/            # Security and database configuration
+│   │   │   └── SecurityConfig.java
+│   │   ├── controller/        # REST API controllers
+│   │   │   ├── AuthController.java
+│   │   │   ├── CartController.java
+│   │   │   ├── FoodController.java
+│   │   │   ├── RestaurantController.java
+│   │   │   └── UserController.java
+│   │   ├── dto/               # Data transfer objects
+│   │   │   ├── AuthRequest.java
+│   │   │   ├── AuthResponse.java
+│   │   │   ├── CartRequest.java
+│   │   │   └── RegisterRequest.java
+│   │   ├── model/             # JPA entity classes
+│   │   │   ├── Cart.java
+│   │   │   ├── CartItem.java
+│   │   │   ├── FoodItem.java
+│   │   │   ├── Restaurant.java
+│   │   │   └── User.java
+│   │   ├── repository/        # JPA repositories
+│   │   │   ├── CartItemRepository.java
+│   │   │   ├── CartRepository.java
+│   │   │   ├── FoodItemRepository.java
+│   │   │   ├── RestaurantRepository.java
+│   │   │   └── UserRepository.java
+│   │   ├── security/          # JWT and security components
+│   │   │   ├── CustomUserDetailsService.java
+│   │   │   ├── JwtAuthenticationFilter.java
+│   │   │   ├── JwtTokenProvider.java
+│   │   │   └── UserPrincipal.java
+│   │   ├── service/           # Business logic layer
+│   │   │   ├── AuthService.java
+│   │   │   ├── CartService.java
+│   │   │   ├── RestaurantService.java
+│   │   │   └── UserService.java
+│   │   └── VamsiFoodExpressApplication.java
+│   ├── src/main/resources/
+│   │   ├── application.properties  # Configuration
+│   │   └── data.sql               # Sample data
+│   └── pom.xml                  # Maven dependencies
+├── frontend/                   # React frontend
+│   ├── public/
+│   │   └── index.html          # HTML template with Google Fonts
+│   ├── src/
+│   │   ├── components/         # React components
+│   │   │   └── Navbar.js
+│   │   ├── contexts/           # React context for auth
+│   │   │   └── AuthContext.js
+│   │   ├── pages/              # Page components
+│   │   │   ├── Cart.js
+│   │   │   ├── Home.js
+│   │   │   ├── Login.js
+│   │   │   ├── Profile.js
+│   │   │   ├── Register.js
+│   │   │   ├── RestaurantDetail.js
+│   │   │   ├── RestaurantList.js
+│   │   │   └── SearchResults.js
+│   │   ├── services/           # API service
+│   │   │   ├── api.js
+│   │   │   └── mockData.js     # Mock data for demo
+│   │   ├── App.css             # Global styles
+│   │   ├── App.js              # Main React component
+│   │   ├── config.js           # Environment configuration
+│   │   ├── index.css           # Base styles
+│   │   └── index.js            # Entry point
+│   └── package.json           # Node.js dependencies
+├── .gitignore                 # Git ignore rules
+├── README.md                  # This file
+├── start.sh                   # Start script (Linux/Mac)
+└── start.bat                  # Start script (Windows)
+```
+
+## 🚀 Installation
+
+### Prerequisites
+
+**For Local Development:**
+- Java 17 or higher
+- Maven (or use included Maven Wrapper)
+- Node.js (v16 or higher)
+- npm
+
+**For GitHub Codespaces (Recommended):**
+- No installation needed - everything auto-configures
+
+### Backend Setup
+
+1. Navigate to the backend directory:
+   ```bash
+   cd backend
+   ```
+
+2. Build the project using Maven Wrapper:
+   ```bash
+   ./mvnw clean install
+   ```
+
+3. Run the Spring Boot application:
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+   The backend will start on `http://localhost:8080`
+
+4. Sample data will be automatically loaded from `data.sql`
+
+### Frontend Setup
+
+1. Navigate to the frontend directory:
+   ```bash
+   cd frontend
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Start the React development server:
+   ```bash
+   npm start
+   ```
+
+   The frontend will open on `http://localhost:3000`
+
+### Quick Start (Both Servers)
+
+**Linux/Mac:**
 ```bash
 ./start.sh
 ```
 
-This script starts both backend (port 8080) and frontend (port 3000) servers.
-
-### 4. Access the App
-The frontend will automatically open in your browser. If not, look for the "Frontend" port notification in the bottom-right corner of VS Code and click "Open in Browser".
-
-## Tech Stack
-
-### Backend
-- Java 17
-- Spring Boot 3
-- Spring Security (JWT Authentication)
-- Spring Data JPA
-- H2 Database (file-based, no setup needed)
-- Maven (via Maven Wrapper)
-
-### Frontend
-- React 18
-- React Router
-- Axios
-- CSS3
-
-## Features
-
-### Customer Module
-- User registration with email, password, name, phone, and address
-- Login/logout with JWT token authentication
-- User profile management (view and update profile)
-- Search restaurants by name or cuisine type
-- Search food items by name
-
-### Restaurant Module
-- Restaurant listing with images, ratings, and cuisine types
-- Restaurant details with full information
-- Food menu management per restaurant
-- Food item images and descriptions
-- CRUD operations for restaurants and food items (admin)
-
-### Food Cart Module
-- Add food items to cart
-- Remove items from cart
-- Increase/decrease item quantities
-- View cart with total price calculation
-
-## Manual Start (Optional)
-
-If you prefer to start servers manually:
-
-### Backend
+**Windows:**
 ```bash
-cd backend
-./mvnw spring-boot:run
+start.bat
 ```
 
-### Frontend (in a new terminal)
-```bash
-cd frontend
-npm start
-```
+### GitHub Codespaces Setup
 
-## Sample Data
+1. Click "Code" → "Open with Codespaces" → "New codespace"
+2. Wait for automatic setup (2-3 minutes)
+3. Run `./start.sh`
+4. Access the app via the forwarded port notification
 
-The application includes sample data with:
-- 5 restaurants (Indian, Italian, Chinese, American, Japanese cuisine)
-- 25 food items across all restaurants
-- Sample images from Unsplash
+## 📖 Usage
 
-Sample data is automatically loaded on first run from `backend/src/main/resources/data.sql`.
+1. **Register** - Create a new account with email and password
+2. **Login** - Sign in with your credentials
+3. **Browse Restaurants** - View all available restaurants
+4. **View Menu** - Click on a restaurant to see its food menu
+5. **Add to Cart** - Click "Add to Cart" on food items
+6. **Manage Cart** - Go to Cart page to adjust quantities
+7. **Search** - Use the search page to find restaurants or food
+8. **Update Profile** - Edit your personal information
 
-## Project Structure
-
-```
-VamsiFoodExpress/
-├── .devcontainer/          # GitHub Codespaces configuration
-├── backend/
-│   ├── .mvn/               # Maven Wrapper files
-│   ├── mvnw                # Maven Wrapper script
-│   ├── src/main/java/com/vamsifoodexpress/
-│   │   ├── config/         # Security and database configuration
-│   │   ├── controller/     # REST API controllers
-│   │   ├── model/          # JPA entity classes
-│   │   ├── repository/     # JPA repositories
-│   │   ├── service/        # Business logic layer
-│   │   ├── dto/            # Data transfer objects
-│   │   ├── security/       # JWT and security components
-│   │   └── VamsiFoodExpressApplication.java
-│   ├── src/main/resources/
-│   │   ├── application.properties
-│   │   └── data.sql        # Sample data
-│   └── pom.xml
-├── frontend/
-│   ├── public/
-│   │   └── index.html
-│   ├── src/
-│   │   ├── components/     # React components
-│   │   ├── contexts/       # React context (Auth)
-│   │   ├── pages/          # Page components
-│   │   ├── services/       # API service
-│   │   ├── config.js       # Environment configuration
-│   │   ├── App.js
-│   │   └── index.js
-│   └── package.json
-├── start.sh                # Start script for Linux/Mac
-└── start.bat               # Start script for Windows
-```
-
-## Database
-
-This project uses H2 file-based database, which requires no setup:
-- Database file is created automatically in `backend/data/`
-- No database server installation needed
-- Data persists between runs
-- H2 Console available at `/h2-console` for debugging (optional)
-
-## API Endpoints
+## 🔌 API Endpoints
 
 ### Authentication
 - `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login user
+- `POST /api/auth/login` - Login user (returns JWT token)
 - `POST /api/auth/logout` - Logout user
 
 ### User
@@ -167,38 +277,177 @@ This project uses H2 file-based database, which requires no setup:
 - `PUT /api/cart/items/{itemId}/increase` - Increase item quantity
 - `PUT /api/cart/items/{itemId}/decrease` - Decrease item quantity
 
-## Troubleshooting
+## 🗄 Database Schema
+
+### Users Table
+```sql
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    phone VARCHAR(20),
+    address TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### Restaurants Table
+```sql
+CREATE TABLE restaurants (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    cuisine_type VARCHAR(100),
+    address TEXT,
+    phone VARCHAR(20),
+    image_url VARCHAR(500),
+    rating DECIMAL(3,2) DEFAULT 0.00,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### Food Items Table
+```sql
+CREATE TABLE food_items (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    restaurant_id BIGINT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    price DECIMAL(10,2) NOT NULL,
+    image_url VARCHAR(500),
+    category VARCHAR(100),
+    available BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(id)
+);
+```
+
+### Cart Table
+```sql
+CREATE TABLE cart (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+```
+
+### Cart Items Table
+```sql
+CREATE TABLE cart_items (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    cart_id BIGINT NOT NULL,
+    food_item_id BIGINT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    FOREIGN KEY (cart_id) REFERENCES cart(id),
+    FOREIGN KEY (food_item_id) REFERENCES food_items(id)
+);
+```
+
+## 📊 Sample Data
+
+The application includes sample data with:
+
+### Restaurants (5 total)
+1. **Spice Garden** - Indian cuisine (Rating: 4.5)
+2. **Pizza Paradise** - Italian cuisine (Rating: 4.2)
+3. **Dragon Wok** - Chinese cuisine (Rating: 4.0)
+4. **Burger Barn** - American cuisine (Rating: 4.3)
+5. **Sushi Master** - Japanese cuisine (Rating: 4.6)
+
+### Food Items (25 total)
+- 5 items per restaurant
+- Prices in Indian Rupees (₹50 - ₹450)
+- Categories: Main Course, Appetizer, Dessert, Sides, Drinks
+- Images from Unsplash
+
+### Sample Prices (INR)
+- Butter Chicken: ₹450
+- Pizza: ₹350-450
+- Burger: ₹320-380
+- Sushi: ₹280-450
+- Biryani: ₹400
+
+## 🎨 UI Features
+
+- **Restaurant Background** - Beautiful restaurant-themed background image
+- **Orange Theme** - Professional orange (#ff6b35) primary color
+- **Poppins Font** - Modern, clean typography
+- **Semi-transparent Cards** - Glass effect with 95% opacity
+- **Responsive Design** - Mobile-friendly layout
+- **Smooth Animations** - Hover effects and transitions
+- **Dark Overlay** - Ensures text readability on background
+
+## 🔧 Configuration
+
+### Backend Configuration (`application.properties`)
+- **Database**: H2 file-based (no installation needed)
+- **Server Port**: 8080
+- **JWT Secret**: Configurable token secret
+- **JWT Expiration**: 24 hours
+- **CORS**: Configured for frontend access
+
+### Frontend Configuration
+- **API Base URL**: Auto-detects Codespaces vs localhost
+- **Font**: Poppins from Google Fonts
+- **Theme**: Orange with restaurant background
+
+## 🐛 Troubleshooting
+
+### Backend Issues
+
+**Maven Wrapper permission error:**
+```bash
+chmod +x backend/mvnw
+```
+
+**Port 8080 already in use:**
+- Change port in `application.properties`:
+  ```properties
+  server.port=8081
+  ```
+
+### Frontend Issues
+
+**CORS errors:**
+- Ensure backend is running on port 8080
+- Check CORS configuration in `SecurityConfig.java`
+
+**Dependency installation errors:**
+```bash
+cd frontend
+rm -rf node_modules package-lock.json
+npm install
+```
 
 ### Codespaces Issues
 
 **Build fails on postCreateCommand:**
-- Wait for the setup to complete manually
-- Run `cd backend && ./mvnw install -DskipTests`
-- Run `cd frontend && npm install`
+- Run manually: `cd backend && ./mvnw install -DskipTests`
+- Run: `cd frontend && npm install`
 
-**Frontend can't connect to backend:**
-- Ensure both servers are running
-- Check that ports 8080 and 3000 are forwarded
-- Look at the "Ports" tab in VS Code
+## 🔒 Security Notes
 
-**Maven Wrapper permission error:**
-- Run `chmod +x backend/mvnw`
-
-### Local Development
-
-If running locally (not in Codespaces):
-- Install Java 17, Maven, and Node.js
-- Update `frontend/src/config.js` to use `http://localhost:8080`
-- Run `./start.sh` (Linux/Mac) or `start.bat` (Windows)
-
-## Security Notes
-
-- JWT tokens are stored in localStorage for demo purposes
+- JWT tokens stored in localStorage for demo purposes
 - In production, use httpOnly cookies for token storage
 - Update JWT secret key in production
 - Enable HTTPS in production
 - Add rate limiting for API endpoints
+- BCrypt encryption for passwords
 
-## License
+## 📝 License
 
 This project is for educational purposes.
+
+## 👨‍💻 Author
+
+Created for demonstrating full-stack web development with Java Spring Boot and React.
+
+## 🤝 Contributing
+
+This is a demonstration project. Feel free to fork and modify for your own use.
+
+## 📧 Contact
+
+For questions or issues, please refer to the project documentation.

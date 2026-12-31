@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -17,21 +16,33 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    const response = await authAPI.login({ email, password });
-    const { token, userId, email: userEmail, name } = response.data;
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify({ id: userId, email: userEmail, name }));
-    setUser({ id: userId, email: userEmail, name });
-    return response.data;
+    // Mock login - accept any email/password
+    const mockUser = {
+      id: 1,
+      email: email,
+      name: email.split('@')[0] // Use email prefix as name
+    };
+    const mockToken = 'mock-jwt-token';
+    
+    localStorage.setItem('token', mockToken);
+    localStorage.setItem('user', JSON.stringify(mockUser));
+    setUser(mockUser);
+    return { token: mockToken, userId: 1, email: email, name: mockUser.name };
   };
 
   const register = async (data) => {
-    const response = await authAPI.register(data);
-    const { token, userId, email, name } = response.data;
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify({ id: userId, email, name }));
-    setUser({ id: userId, email, name });
-    return response.data;
+    // Mock register - accept any data
+    const mockUser = {
+      id: 1,
+      email: data.email,
+      name: data.name || data.email.split('@')[0]
+    };
+    const mockToken = 'mock-jwt-token';
+    
+    localStorage.setItem('token', mockToken);
+    localStorage.setItem('user', JSON.stringify(mockUser));
+    setUser(mockUser);
+    return { token: mockToken, userId: 1, email: data.email, name: mockUser.name };
   };
 
   const logout = () => {

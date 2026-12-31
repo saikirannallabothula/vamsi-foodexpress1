@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { restaurantAPI, cartAPI } from '../services/api';
+import { mockRestaurants, mockFoodItems } from '../services/mockData';
 import { useAuth } from '../contexts/AuthContext';
 
 const RestaurantDetail = () => {
@@ -9,51 +9,45 @@ const RestaurantDetail = () => {
   const [restaurant, setRestaurant] = useState(null);
   const [menu, setMenu] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [cartMessage, setCartMessage] = useState('');
 
+  const formatPrice = (price) => `₹${price}`;
+
   useEffect(() => {
-    loadRestaurant();
-    loadMenu();
+    const restaurantId = parseInt(id);
+    const foundRestaurant = mockRestaurants.find(r => r.id === restaurantId);
+    const foundMenu = mockFoodItems[restaurantId] || [];
+    
+    setRestaurant(foundRestaurant);
+    setMenu(foundMenu);
+    setLoading(false);
   }, [id]);
 
-  const loadRestaurant = async () => {
-    try {
-      const response = await restaurantAPI.getById(id);
-      setRestaurant(response.data);
-    } catch (err) {
-      setError('Failed to load restaurant details');
-    }
-  };
-
-  const loadMenu = async () => {
-    try {
-      const response = await restaurantAPI.getMenu(id);
-      setMenu(response.data);
-    } catch (err) {
-      setError('Failed to load menu');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const addToCart = async (foodItemId) => {
+  const addToCart = (foodItemId) => {
     if (!user) {
       alert('Please login to add items to cart');
       return;
     }
 
-    try {
-      await cartAPI.addToCart({ foodItemId, quantity: 1 });
-      setCartMessage('Item added to cart!');
-      setTimeout(() => setCartMessage(''), 2000);
-    } catch (err) {
-      alert('Failed to add item to cart');
+    // Mock cart - store in localStorage
+    const cart = JSON.parse(localStorage.getItem('mockCart') || '[]');
+    const existingItem = cart.find(item => item.id === foodItemId);
+    
+    if (existingItem) {
+      existingItem.quantity += 1;
+    } else {
+      const foodItem = menu.find(item => item.id === foodItemId);
+      if (foodItem) {
+        cart.push({ ...foodItem, quantity: 1 });
+      }
     }
+    
+    localStorage.setItem('mockCart', JSON.stringify(cart));
+    setCartMessage('Item added to cart!');
+    setTimeout(() => setCartMessage(''), 2000);
   };
 
   if (loading) return <div className="loading">Loading...</div>;
-  if (error) return <div className="error">{error}</div>;
   if (!restaurant) return <div className="error">Restaurant not found</div>;
 
   return (
@@ -86,7 +80,7 @@ const RestaurantDetail = () => {
             <div className="food-card-content">
               <h4>{item.name}</h4>
               <p>{item.description}</p>
-              <p className="price">${item.price}</p>
+              <p className="price">{formatPrice(item.price)}</p>
               <button
                 className="button"
                 style={{ width: '100%', marginTop: '0.5rem' }}

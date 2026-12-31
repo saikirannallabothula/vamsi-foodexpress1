@@ -7,7 +7,7 @@
 nav {
   background-color: #ff6b35;
   padding: 1rem 2rem;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
 nav ul {
@@ -64,7 +64,7 @@ main {
 }
 
 .card {
-  background: white;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   padding: 1.5rem;
@@ -91,11 +91,11 @@ main {
 }
 
 .button-secondary {
-  background-color: #666;
+  background-color: #6c757d;
 }
 
 .button-secondary:hover {
-  background-color: #555;
+  background-color: #5a6268;
 }
 
 .form-group {
@@ -138,7 +138,8 @@ main {
 .loading {
   text-align: center;
   padding: 2rem;
-  color: #666;
+  color: white;
+  font-size: 1.2rem;
 }
 
 .restaurant-grid {
@@ -149,7 +150,7 @@ main {
 }
 
 .restaurant-card {
-  background: white;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
@@ -181,7 +182,7 @@ main {
 }
 
 .rating {
-  color: #ffd700;
+  color: #ffc107;
   font-weight: bold;
 }
 
@@ -193,7 +194,7 @@ main {
 }
 
 .food-card {
-  background: white;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);

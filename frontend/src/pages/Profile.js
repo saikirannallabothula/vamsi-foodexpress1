@@ -1,61 +1,47 @@
-import React, { useEffect, useState } from 'react';
-import { userAPI } from '../services/api';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 
 const Profile = () => {
   const { user } = useAuth();
-  const [profile, setProfile] = useState(null);
   const [editing, setEditing] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
     address: '',
   });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
   useEffect(() => {
-    loadProfile();
-  }, []);
-
-  const loadProfile = async () => {
-    try {
-      setLoading(true);
-      const response = await userAPI.getProfile();
-      setProfile(response.data);
-      setFormData({
-        name: response.data.name,
-        phone: response.data.phone || '',
-        address: response.data.address || '',
-      });
-    } catch (err) {
-      setError('Failed to load profile');
-    } finally {
-      setLoading(false);
-    }
-  };
+    const storedProfile = JSON.parse(localStorage.getItem('mockProfile') || '{}');
+    setFormData({
+      name: storedProfile.name || user?.name || '',
+      phone: storedProfile.phone || '',
+      address: storedProfile.address || '',
+    });
+  }, [user]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      await userAPI.updateProfile(formData);
-      setSuccess('Profile updated successfully');
-      setEditing(false);
-      loadProfile();
-      setTimeout(() => setSuccess(''), 3000);
-    } catch (err) {
-      setError('Failed to update profile');
-    }
+    localStorage.setItem('mockProfile', JSON.stringify(formData));
+    setSuccess('Profile updated successfully');
+    setEditing(false);
+    setTimeout(() => setSuccess(''), 3000);
   };
 
-  if (loading) return <div className="loading">Loading profile...</div>;
-  if (error) return <div className="error">{error}</div>;
-  if (!profile) return <div className="error">Profile not found</div>;
+  if (!user) {
+    return (
+      <div className="container">
+        <h1>My Profile</h1>
+        <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
+          <p style={{ color: '#666' }}>Please login to view your profile</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container">
@@ -78,7 +64,7 @@ const Profile = () => {
               <label>Email</label>
               <input
                 type="email"
-                value={profile.email}
+                value={user.email}
                 disabled
                 style={{ backgroundColor: '#f5f5f5' }}
               />
@@ -119,25 +105,25 @@ const Profile = () => {
             <div className="form-group">
               <label>Name</label>
               <p style={{ padding: '0.75rem', backgroundColor: '#f5f5f5', borderRadius: '4px' }}>
-                {profile.name}
+                {formData.name || user.name}
               </p>
             </div>
             <div className="form-group">
               <label>Email</label>
               <p style={{ padding: '0.75rem', backgroundColor: '#f5f5f5', borderRadius: '4px' }}>
-                {profile.email}
+                {user.email}
               </p>
             </div>
             <div className="form-group">
               <label>Phone</label>
               <p style={{ padding: '0.75rem', backgroundColor: '#f5f5f5', borderRadius: '4px' }}>
-                {profile.phone || 'Not provided'}
+                {formData.phone || 'Not provided'}
               </p>
             </div>
             <div className="form-group">
               <label>Address</label>
               <p style={{ padding: '0.75rem', backgroundColor: '#f5f5f5', borderRadius: '4px' }}>
-                {profile.address || 'Not provided'}
+                {formData.address || 'Not provided'}
               </p>
             </div>
             <button className="button" onClick={() => setEditing(true)}>

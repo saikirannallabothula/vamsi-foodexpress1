@@ -1,34 +1,35 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { restaurantAPI, foodAPI } from '../services/api';
+import { mockRestaurants, mockFoodItems } from '../services/mockData';
 
 const SearchResults = () => {
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [activeTab, setActiveTab] = useState('restaurants');
   const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
 
-  const handleSearch = async (e) => {
+  const formatPrice = (price) => `₹${price}`;
+
+  const handleSearch = (e) => {
     e.preventDefault();
     if (!query.trim()) return;
 
-    setLoading(true);
-    setError('');
-
-    try {
-      let response;
-      if (activeTab === 'restaurants') {
-        response = await restaurantAPI.search(query);
-      } else {
-        response = await foodAPI.search(query);
-      }
-      setResults(response.data);
-    } catch (err) {
-      setError('Search failed');
-    } finally {
-      setLoading(false);
+    setHasSearched(true);
+    const lowerQuery = query.toLowerCase();
+    
+    if (activeTab === 'restaurants') {
+      const filtered = mockRestaurants.filter(r => 
+        r.name.toLowerCase().includes(lowerQuery) || 
+        r.cuisineType.toLowerCase().includes(lowerQuery)
+      );
+      setResults(filtered);
+    } else {
+      const allFoodItems = Object.values(mockFoodItems).flat();
+      const filtered = allFoodItems.filter(item => 
+        item.name.toLowerCase().includes(lowerQuery)
+      );
+      setResults(filtered);
     }
   };
 
@@ -61,10 +62,7 @@ const SearchResults = () => {
         </button>
       </div>
 
-      {loading && <div className="loading">Searching...</div>}
-      {error && <div className="error">{error}</div>}
-
-      {!loading && !error && results.length > 0 && (
+      {hasSearched && results.length > 0 && (
         <div>
           <h2 style={{ marginBottom: '1rem' }}>
             {activeTab === 'restaurants' ? 'Restaurants' : 'Food Items'} ({results.length})
@@ -97,9 +95,9 @@ const SearchResults = () => {
                   <div className="food-card-content">
                     <h4>{item.name}</h4>
                     <p>{item.description}</p>
-                    <p className="price">${item.price}</p>
+                    <p className="price">{formatPrice(item.price)}</p>
                     <p style={{ fontSize: '0.9rem', color: '#666' }}>
-                      {item.restaurant?.name}
+                      {mockRestaurants.find(r => r.id === item.restaurantId)?.name}
                     </p>
                   </div>
                 </div>
@@ -109,7 +107,7 @@ const SearchResults = () => {
         </div>
       )}
 
-      {!loading && !error && results.length === 0 && query && (
+      {hasSearched && results.length === 0 && (
         <div style={{ textAlign: 'center', padding: '2rem', color: '#666' }}>
           No results found for "{query}"
         </div>

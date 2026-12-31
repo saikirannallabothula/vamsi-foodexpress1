@@ -1,81 +1,78 @@
-import React, { useEffect, useState } from 'react';
-import { cartAPI } from '../services/api';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../contexts/AuthContext';
 
 const Cart = () => {
-  const [cart, setCart] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { user } = useAuth();
+  const [cartItems, setCartItems] = useState([]);
 
   useEffect(() => {
-    loadCart();
+    const cart = JSON.parse(localStorage.getItem('mockCart') || '[]');
+    setCartItems(cart);
   }, []);
 
-  const loadCart = async () => {
-    try {
-      setLoading(true);
-      const response = await cartAPI.getCart();
-      setCart(response.data);
-    } catch (err) {
-      setError('Failed to load cart');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const removeFromCart = async (itemId) => {
-    try {
-      await cartAPI.removeFromCart(itemId);
-      loadCart();
-    } catch (err) {
-      alert('Failed to remove item');
-    }
-  };
-
-  const increaseQuantity = async (itemId) => {
-    try {
-      await cartAPI.increaseQuantity(itemId);
-      loadCart();
-    } catch (err) {
-      alert('Failed to update quantity');
-    }
-  };
-
-  const decreaseQuantity = async (itemId) => {
-    try {
-      await cartAPI.decreaseQuantity(itemId);
-      loadCart();
-    } catch (err) {
-      alert('Failed to update quantity');
-    }
-  };
-
   const calculateTotal = () => {
-    if (!cart || !cart.items) return 0;
-    return cart.items.reduce(
-      (total, item) => total + item.foodItem.price * item.quantity,
+    return cartItems.reduce(
+      (total, item) => total + item.price * item.quantity,
       0
     );
   };
 
-  if (loading) return <div className="loading">Loading cart...</div>;
-  if (error) return <div className="error">{error}</div>;
+  const formatPrice = (price) => {
+    return `₹${price.toFixed(2)}`;
+  };
+
+  const removeFromCart = (itemId) => {
+    const updatedCart = cartItems.filter(item => item.id !== itemId);
+    setCartItems(updatedCart);
+    localStorage.setItem('mockCart', JSON.stringify(updatedCart));
+  };
+
+  const increaseQuantity = (itemId) => {
+    const updatedCart = cartItems.map(item => 
+      item.id === itemId ? { ...item, quantity: item.quantity + 1 } : item
+    );
+    setCartItems(updatedCart);
+    localStorage.setItem('mockCart', JSON.stringify(updatedCart));
+  };
+
+  const decreaseQuantity = (itemId) => {
+    const updatedCart = cartItems.map(item => {
+      if (item.id === itemId && item.quantity > 1) {
+        return { ...item, quantity: item.quantity - 1 };
+      }
+      return item;
+    });
+    setCartItems(updatedCart);
+    localStorage.setItem('mockCart', JSON.stringify(updatedCart));
+  };
+
+  if (!user) {
+    return (
+      <div className="container">
+        <h1>Your Cart</h1>
+        <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
+          <p style={{ color: '#666' }}>Please login to view your cart</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container">
       <h1>Your Cart</h1>
-      {!cart || cart.items.length === 0 ? (
+      {cartItems.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
           <p style={{ color: '#666', marginBottom: '1rem' }}>Your cart is empty</p>
         </div>
       ) : (
         <>
           <div className="card">
-            {cart.items.map((item) => (
+            {cartItems.map((item) => (
               <div key={item.id} className="cart-item">
                 <div className="cart-item-info">
-                  <h4>{item.foodItem.name}</h4>
-                  <p>{item.foodItem.description}</p>
-                  <p className="price">${item.foodItem.price}</p>
+                  <h4>{item.name}</h4>
+                  <p>{item.description}</p>
+                  <p className="price">{formatPrice(item.price)}</p>
                 </div>
                 <div className="quantity-controls">
                   <button onClick={() => decreaseQuantity(item.id)}>-</button>
@@ -91,7 +88,7 @@ const Cart = () => {
               </div>
             ))}
             <div className="cart-total">
-              Total: ${calculateTotal().toFixed(2)}
+              Total: {formatPrice(calculateTotal())}
             </div>
           </div>
           <button className="button" style={{ marginTop: '1rem', width: '100%' }}>
